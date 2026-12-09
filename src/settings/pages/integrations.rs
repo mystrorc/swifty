@@ -72,10 +72,10 @@ const INTEGRATIONS: [(&str, &str, &str, &str); 12] = [
         "This writes generated dynamic amane CSS snippets into all configured Obsidian vaults and keeps them synchronized with the desktop wallpaper colors.",
     ),
     (
-        "integration_flectar",
-        "Flectar Mail",
-        "Slint email client theme integration",
-        "This synchronizes dynamic wallpaper colors, surfaces, borders, and dark/light mode directly into Flectar Mail's SQLite configuration database.",
+        "integration_mailcraft",
+        "MailCraft",
+        "Native Rust email & calendar accent integration",
+        "This synchronizes your dynamic wallpaper accent color into MailCraft's ~/.local/share/mailcraft/ui.json configuration.",
     ),
 ];
 

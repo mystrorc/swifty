@@ -566,25 +566,36 @@ fn notification_item(theme: &Theme, notification: &Notification, width: f32) -> 
     card.child(row)
 }
 
-fn flectar_event_row(
+fn format_local_time(epoch_secs: i64, offset_secs: i64) -> String {
+    let local_secs = epoch_secs + offset_secs;
+    let day_secs = local_secs.rem_euclid(86400);
+    let h = day_secs / 3600;
+    let m = (day_secs % 3600) / 60;
+    let ampm = if h >= 12 { "PM" } else { "AM" };
+    let h12 = match h % 12 {
+        0 => 12,
+        other => other,
+    };
+    format!("{h12}:{m:02} {ampm}")
+}
+
+fn calendar_event_row(
     theme: &Theme,
-    event: &crate::integrations::flectar::CalendarEvent,
+    event: &crate::integrations::mailcraft::CalendarEvent,
     offset_secs: i64,
     width: f32,
 ) -> Rectangle {
     let time_str = if event.all_day {
         String::from("All day")
     } else {
-        let local_secs = event.starts_at + offset_secs;
-        let day_secs = local_secs.rem_euclid(86400);
-        let h = day_secs / 3600;
-        let m = (day_secs % 3600) / 60;
-        let ampm = if h >= 12 { "PM" } else { "AM" };
-        let h12 = match h % 12 {
-            0 => 12,
-            other => other,
-        };
-        format!("{h12}:{m:02} {ampm}")
+        let start_str = format_local_time(event.starts_at, offset_secs);
+        match event.ends_at {
+            Some(end_ts) if end_ts > event.starts_at => {
+                let end_str = format_local_time(end_ts, offset_secs);
+                format!("{start_str} – {end_str}")
+            }
+            _ => start_str,
+        }
     };
 
     let summary = Text::new(&event.summary)
@@ -635,7 +646,7 @@ fn flectar_event_row(
                     return;
                 }
             }
-            amane::spawn("gtk-launch com.flectar.mail 2>/dev/null || flectar-mail");
+            amane::spawn("gtk-launch io.github.zidan44.MailCraft 2>/dev/null || ~/.local/bin/mailcraft 2>/dev/null || mailcraft");
         })
 }
 
@@ -669,10 +680,10 @@ fn reminders_card(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> 
         .color(theme.text);
 
     let offset_secs = clock.offset();
-    let flectar_events = crate::integrations::flectar::events_for_day(offset_secs, sel_year, sel_month, sel_day);
+    let mailcraft_events = crate::integrations::mailcraft::events_for_day(offset_secs, sel_year, sel_month, sel_day);
     let reminders = RemindersData::read();
 
-    let total_count = flectar_events.len() + if is_today { reminders.items.len() } else { 0 };
+    let total_count = mailcraft_events.len() + if is_today { reminders.items.len() } else { 0 };
     let count_str = if total_count == 1 {
         "1 item".to_string()
     } else {
@@ -712,7 +723,7 @@ fn reminders_card(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> 
     .gap(4.0)
     .align(Center);
 
-    let open_flectar_btn = Rectangle::new()
+    let open_mailcraft_btn = Rectangle::new()
         .width(52.0)
         .height(20.0)
         .cursor(Pointer)
@@ -727,14 +738,14 @@ fn reminders_card(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> 
         .align_child(Center, Center)
         .child(open_row)
         .on_click(|_| {
-            amane::spawn("gtk-launch com.flectar.mail 2>/dev/null || flectar-mail");
+            amane::spawn("gtk-launch io.github.zidan44.MailCraft 2>/dev/null || ~/.local/bin/mailcraft 2>/dev/null || mailcraft");
         });
 
     let inner_width = width - 32.0;
 
     let header_row = Row::new(children![
         header_title,
-        open_flectar_btn,
+        open_mailcraft_btn,
     ])
     .width(inner_width)
     .justify(SpaceBetween)
@@ -742,8 +753,8 @@ fn reminders_card(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> 
 
     let mut reminder_rows: Vec<Box<dyn Widget>> = Vec::new();
 
-    for event in &flectar_events {
-        reminder_rows.push(Box::new(flectar_event_row(theme, event, offset_secs, inner_width)));
+    for event in &mailcraft_events {
+        reminder_rows.push(Box::new(calendar_event_row(theme, event, offset_secs, inner_width)));
     }
 
     if is_today {
@@ -1269,7 +1280,7 @@ fn days(today: (i64, i64, i64), year: i64, month: i64) -> Vec<Day> {
     for index in 0..(ROWS * 7) as i64 {
         let date = start + index;
         let (date_year, date_month, date_day) = clock::civil_date(date);
-        let has_event = crate::integrations::flectar::has_event_on(offset_secs, date_year, date_month, date_day);
+        let has_event = crate::integrations::mailcraft::has_event_on(offset_secs, date_year, date_month, date_day);
 
         days.push(Day {
             number: date_day,

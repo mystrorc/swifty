@@ -140,7 +140,7 @@ const DEFAULTS: [(&str, &str); 122] = [
     ("integration_cosmic", "true"),
     ("integration_zed", "true"),
     ("integration_obsidian", "true"),
-    ("integration_flectar", "true"),
+    ("integration_mailcraft", "true"),
     // power timeouts
     ("power_idle_timeout", "5m"),
     ("power_display_timeout", "10m"),

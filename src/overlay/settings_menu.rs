@@ -1371,16 +1371,16 @@ fn integrations_tab(theme: &Theme, width: f32) -> Column {
         "integration_obsidian",
     );
 
-    let flectar_row = row_switch(
+    let mailcraft_row = row_switch(
         theme,
         width,
-        "Flectar Mail Theme Sync",
-        "Sync palette colors to Flectar Mail email client",
-        settings.flag("integration_flectar"),
-        "integration_flectar",
+        "MailCraft Theme Sync",
+        "Sync accent color to MailCraft email & calendar client",
+        settings.flag("integration_mailcraft"),
+        "integration_mailcraft",
     );
 
-    Column::new(children![cosmic_row, zed_row, gtk_row, term_row, obsidian_row, flectar_row]).gap(8.0)
+    Column::new(children![cosmic_row, zed_row, gtk_row, term_row, obsidian_row, mailcraft_row]).gap(8.0)
 }
 
 // ---------------- Helpers: Switch & Choice Rows ----------------

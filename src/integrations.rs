@@ -1,7 +1,7 @@
 mod btop;
 mod cava;
 pub mod cosmic;
-pub mod flectar;
+pub mod mailcraft;
 mod flux;
 mod gtk;
 mod niri;
@@ -36,7 +36,7 @@ const PROGRAMS: [(&str, fn(&Theme)); 12] = [
     ("integration_cosmic", cosmic::export),
     ("integration_zed", zed::export),
     ("integration_obsidian", obsidian::export),
-    ("integration_flectar", flectar::export),
+    ("integration_mailcraft", mailcraft::export),
 ];
 
 static LAST_WRITTEN: LazyLock<Mutex<String>> = LazyLock::new(|| Mutex::new(String::new()));

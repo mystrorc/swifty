@@ -84,6 +84,7 @@ fn main() {
     drop(overlay::power_devices::PowerDevicesData::read());
     drop(overlay::audio_control::AudioDevices::read());
     drop(overlay::control_center::audio_eq::EqData::read());
+    drop(integrations::mailcraft::MailcraftCalendar::read());
 
     // initialize cursor appearance and luminous glow if active
     settings::refresh_cursor_appearance();
